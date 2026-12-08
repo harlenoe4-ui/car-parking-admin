@@ -1,0 +1,33 @@
+
+name: Build Car Parking Admin APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Prepare build
+        run: mkdir -p build
+
+      - name: Import project
+        run: godot --headless --editor --path CarParkingAdmin --quit
+
+      - name: Export APK
+        run: godot --headless --path CarParkingAdmin --export-debug "Android" build/CarParkingAdmin.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarParkingAdmin-APK
+          path: build/CarParkingAdmin.apk
